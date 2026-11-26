@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Server → 设备：状态文字，空字符串表示清除",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "status"
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^[^\\p{Cc}]*$"
+    }
+  },
+  "required": [
+    "type",
+    "text"
+  ],
+  "additionalProperties": false
+}

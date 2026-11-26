@@ -1,0 +1,6 @@
+{
+  "type": "page",
+  "id": "3f2c8a1e-6b4d-4e2a-9c71-0d5e8b2f4a10",
+  "html": "<!doctype html>\n<html><head><style>\nbody { margin: 60px; font: 500 32px/1.65 \"Noto Sans CJK SC\"; }\nh1 { font-weight: 700; }\nbutton, [data-toggle] { border: 3px solid #000; padding: 12px 28px; }\n</style></head><body>\n<h1>印厂排期</h1>\n<p>三家印厂的交期和报价已经整理好，先选一家。</p>\n<p>\n  <span data-toggle data-name=\"focus\" data-value=\"印厂排期\" class=\"checked\">印厂排期</span>\n  <span data-toggle data-name=\"focus\" data-value=\"包装\">包装</span>\n</p>\n<p><span data-toggle data-name=\"draft\">只出草稿</span></p>\n<button id=\"btn-expand\" data-action=\"expand\">展开细节</button>\n</body></html>\n",
+  "title": "印厂排期"
+}

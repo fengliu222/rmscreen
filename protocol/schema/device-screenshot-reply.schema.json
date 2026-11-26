@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "设备 → Server：截图回复，紧跟一个二进制帧（PNG）",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "screenshot"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "type",
+    "request_id",
+    "bytes"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "设备 → Server：一次操作",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "event"
+    },
+    "page_id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "kind": {
+      "enum": [
+        "action",
+        "change",
+        "system"
+      ]
+    },
+    "action": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/line"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "element": {
+      "$ref": "#/$defs/line"
+    },
+    "values": {
+      "$ref": "#/$defs/values"
+    },
+    "system": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/system"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "type",
+    "page_id",
+    "kind",
+    "action",
+    "element",
+    "values",
+    "system"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "action"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "$ref": "#/$defs/line"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "action": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "system"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "system": {
+            "$ref": "#/$defs/system"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "system": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "line": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[^\\p{Cc}]*$"
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "values": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/line"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/line"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/line"
+            }
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "system": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "open"
+            },
+            "href": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "pattern": "^[^\\p{Cc}]*$"
+            }
+          },
+          "required": [
+            "type",
+            "href"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "run"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,64}$"
+            }
+          },
+          "required": [
+            "type",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

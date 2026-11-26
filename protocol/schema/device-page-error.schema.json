@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "设备 → Server：页面显示失败",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "page_error"
+    },
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "type",
+    "id",
+    "message"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    }
+  }
+}

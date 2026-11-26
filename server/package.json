@@ -1,0 +1,17 @@
+{
+  "name": "rmscreen-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "e2e": "bun e2e/run.ts",
+    "typecheck": "wrangler types >/dev/null && tsc -p . && tsc -p e2e"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.168.0",
+    "ws": "^8.23.0"
+  }
+}

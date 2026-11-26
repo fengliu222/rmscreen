@@ -1,0 +1,126 @@
+#!/bin/bash
+# rmscreen-device: installs, starts and stops the screen program on the reMarkable 2 over Wi-Fi.
+#
+#   rmscreen-device host <address>   remember the tablet's address (Wi-Fi, or 10.11.99.1 over USB)
+#   rmscreen-device install          copy the program, fonts, scripts and config.json to the tablet
+#   rmscreen-device start [--dev]    start it (stops the stock UI; it comes back when the program ends)
+#                                    --dev: start it directly, the stock UI must already be stopped
+#                                    and is not brought back (development only). With
+#                                    RMSCREEN_DEBUG_PORT set, the program opens its debug input on
+#                                    that port of the tablet's 127.0.0.1 (see app/main.cpp)
+#   rmscreen-device stop             end it; the stock UI comes back (not in --dev mode)
+#   rmscreen-device status           program running? stock UI state? connected to the Server?
+#   rmscreen-device logs [lines]     the end of the program's log on the tablet
+#   rmscreen-device shot <file.png>  a screenshot through the Server
+#   rmscreen-device ssh [command]    a shell (or one command) on the tablet
+#
+# Reads ~/.config/rmscreen/config.json ({"server": ..., "screen": ...}, written by rmscreen) and
+# device.json ({"host": ...}) next to it; RMSCREEN_CONFIG_DIR overrides the directory. The tablet's
+# host key is recorded in known_hosts there on the first connection and checked strictly after
+# that; ~/.ssh/known_hosts is never touched.
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+CONF=${RMSCREEN_CONFIG_DIR:-$HOME/.config/rmscreen}
+DIR=/home/root/rmscreen
+APP=rmscreen-screen
+CJK_FONT=${RMSCREEN_CJK_FONT:-$HOME/.cache/rmscreen/fonts/NotoSansCJKsc-RegularMediumBold.ttc}
+
+die() { echo "rmscreen-device: $*" >&2; exit 1; }
+field() { [ -f "$CONF/$1" ] && plutil -extract "$2" raw -o - "$CONF/$1" 2>/dev/null; }
+host() { field device.json host || die "no tablet address yet: rmscreen-device host <address>"; }
+SSH_OPTS=(-o "UserKnownHostsFile=\"$CONF/known_hosts\"" -o HostKeyAlias=rmscreen-device -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=8)
+# The tablet prints a banner of "**" lines on every login.
+rm_ssh() { ssh "${SSH_OPTS[@]}" "root@$(host)" "$@" 2> >(grep -v '^\*\*' >&2); }
+
+# Copies a file to the tablet unless an identical one is there: gzipped, to <dest>.new, then moved
+# into place in one step. The USB link stalls under fast bulk transfers, so it is rate limited there.
+put() {
+  local src=$1 dest=$2 tmp
+  [ "$(rm_ssh "md5sum '$dest' 2>/dev/null | cut -d' ' -f1")" = "$(md5 -q "$src")" ] && { echo "  unchanged $dest"; return; }
+  tmp=$(mktemp -d)
+  gzip -9 -c "$src" > "$tmp/f.gz"
+  local limit=()
+  [ "$(host)" = 10.11.99.1 ] && limit=(-l 8000)
+  scp -O ${limit[@]+"${limit[@]}"} "${SSH_OPTS[@]}" "$tmp/f.gz" "root@$(host):$dest.new.gz" 2> >(grep -v '^\*\*' >&2)
+  rm -r "$tmp"
+  rm_ssh "gunzip -f '$dest.new.gz' && chmod $([ -x "$src" ] && echo 755 || echo 644) '$dest.new' && mv '$dest.new' '$dest'"
+  echo "  copied $dest"
+}
+
+cmd=${1:-}
+[ $# -gt 0 ] && shift
+case $cmd in
+host)
+  [ $# -eq 1 ] || die "usage: rmscreen-device host <address>"
+  mkdir -p "$CONF"
+  printf '{ "host": "%s" }\n' "$1" > "$CONF/device.json"
+  rm_ssh 'echo "connected to $(hostname), firmware $(cat /etc/version)"'
+  ;;
+install)
+  [ -f "$here/out/$APP" ] || die "no $here/out/$APP: run device/build.sh first"
+  [ -f "$CJK_FONT" ] || die "Chinese font not found at $CJK_FONT: run device/fetch-fonts.sh (or set RMSCREEN_CJK_FONT)"
+  server=$(field config.json server) || die "no $CONF/config.json with \"server\": bind a Server with rmscreen first"
+  screen=$(field config.json screen) || die "no \"screen\" in $CONF/config.json"
+  rm_ssh "mkdir -p $DIR/fonts"
+  put "$here/out/$APP" "$DIR/$APP"
+  for f in "$here"/assets/fonts/* "$CJK_FONT"; do put "$f" "$DIR/fonts/$(basename "$f")"; done
+  for f in "$here"/device-side/* "$here/assets/standby.html"; do put "$f" "$DIR/$(basename "$f")"; done
+  printf '{ "server": "%s", "screen": "%s" }\n' "$server" "$screen" | rm_ssh "cat > $DIR/config.json"
+  echo "  wrote $DIR/config.json (server $server, screen $screen)"
+  rm_ssh "pidof $APP >/dev/null" && echo "the program is running: restart it (stop, start) to use the new files" || true
+  ;;
+start)
+  script=run.sh
+  [ "${1:-}" = --dev ] && script=dev.sh
+  # Waits until the program runs, or prints the reason the script gave for refusing.
+  rm_ssh "cd $DIR
+    if pidof $APP >/dev/null; then echo 'already running'; exit 0; fi
+    before=\$(cat xochitl-times.log 2>/dev/null | wc -l)
+    ${RMSCREEN_DEBUG_PORT:+RMSCREEN_DEBUG_PORT=$RMSCREEN_DEBUG_PORT} setsid nohup ./$script </dev/null >>start.log 2>&1 &
+    n=0
+    while [ \$n -lt 40 ]; do
+      pidof $APP >/dev/null && { echo \"running (pid \$(pidof $APP), $script)\"; exit 0; }
+      [ \$(cat xochitl-times.log 2>/dev/null | wc -l) -gt \$before ] && tail -n 1 xochitl-times.log | grep -q '^refused' && { tail -n 1 xochitl-times.log; exit 3; }
+      sleep 0.5; n=\$((n + 1))
+    done
+    echo 'not running after 20 s; last lines of start.log and $APP.log:'; tail -n 3 start.log; tail -n 5 $APP.log; exit 1"
+  ;;
+stop)
+  rm_ssh "cd $DIR
+    if [ -f run.pid ] && kill -0 \$(cat run.pid) 2>/dev/null; then
+      kill \$(cat run.pid)
+      n=0
+      while [ \$n -lt 40 ] && [ \"\$(systemctl is-active xochitl)\" != active ]; do sleep 0.5; n=\$((n + 1)); done
+      echo \"stopped; xochitl \$(systemctl is-active xochitl)\"
+    elif pidof $APP >/dev/null; then
+      kill \$(pidof $APP)
+      echo 'stopped (started with --dev: xochitl is left as it is, '\$(systemctl is-active xochitl)')'
+    else
+      echo 'not running; xochitl '\$(systemctl is-active xochitl)
+    fi"
+  ;;
+status)
+  rm_ssh "cd $DIR 2>/dev/null || { echo 'not installed'; exit 0; }
+    if pidof $APP >/dev/null; then echo \"program: running (pid \$(pidof $APP), \$([ -f run.pid ] && echo run.sh || echo --dev))\"; else echo 'program: not running'; fi
+    echo \"xochitl: \$(systemctl is-active xochitl)\"
+    echo \"tablet config: \$(cat config.json 2>/dev/null)\""
+  server=$(field config.json server) && screen=$(field config.json screen) &&
+    echo "Server says: $(curl -s -m 5 "$server/v1/screens/$screen" || echo "no answer from $server")" || true
+  ;;
+logs)
+  rm_ssh "tail -n ${1:-40} $DIR/$APP.log"
+  ;;
+shot)
+  [ $# -eq 1 ] || die "usage: rmscreen-device shot <file.png>"
+  server=$(field config.json server) && screen=$(field config.json screen) || die "no server/screen in $CONF/config.json"
+  curl -sSf -m 15 -o "$1" "$server/v1/screens/$screen/screenshot" || die "no screenshot (the tablet is offline or did not answer)"
+  echo "$1"
+  ;;
+ssh)
+  rm_ssh "$@"
+  ;;
+*)
+  sed -n '2,/^#$/s/^# \{0,1\}//p' "$0"
+  exit 2
+  ;;
+esac

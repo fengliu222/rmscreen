@@ -1,0 +1,12 @@
+{
+  "type": "event",
+  "seq": 45,
+  "time": "2026-11-26T02:12:15.940Z",
+  "screen": "desk",
+  "page_id": "9a7e1c42-58f3-4b6d-8e20-c4d1f7a35b98",
+  "kind": "action",
+  "action": "open",
+  "element": "btn-open",
+  "values": {},
+  "system": null
+}

@@ -1,0 +1,12 @@
+{
+  "type": "event",
+  "page_id": "3f2c8a1e-6b4d-4e2a-9c71-0d5e8b2f4a10",
+  "kind": "system",
+  "action": null,
+  "element": "btn-build",
+  "values": {},
+  "system": {
+    "type": "run",
+    "name": "open-report"
+  }
+}

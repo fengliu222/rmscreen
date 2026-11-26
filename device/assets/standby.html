@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- The standby page, shown while the tablet has no page yet. The program fills in {{state}}
+     ("已连接，等待页面" or "正在连接…") and {{time}} (HH:mm), and redraws it every minute. -->
+<style>
+  body { margin: 0; height: 1800px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: sans-serif; }
+  .state { font-size: 56px; font-weight: 500; }
+  .time { margin-top: 40px; font-size: 120px; font-weight: 400; letter-spacing: 4px; }
+</style>
+</head>
+<body>
+  <div class="state">{{state}}</div>
+  <div class="time">{{time}}</div>
+</body>
+</html>

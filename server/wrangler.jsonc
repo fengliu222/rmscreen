@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rmscreen",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "observability": { "enabled": true },
+  "dev": { "port": 8787 },
+  "durable_objects": { "bindings": [{ "name": "SCREEN", "class_name": "Screen" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Screen"] }]
+}

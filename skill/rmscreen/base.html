@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- 标题会出现在用户点按钮后回到对话的那一行里，写清这页是什么 -->
+<title>页面骨架：各种元素的最小例子</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #000; }
+  /* 排版规范的起始数值（还没经用户确认，见 page-guide.md） */
+  body { font-family: sans-serif; font-size: 32px; font-weight: 500; line-height: 1.65; padding: 40px 60px 24px; }
+  h1 { font-size: 60px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 40px; font-weight: 700; line-height: 1.25; margin: 28px 0 12px; border-left: 12px solid #000; padding-left: 16px; }
+  p { margin: 0 0 20px; }
+  .meta, .small { font-size: 26px; font-weight: 400; color: #222; }
+  .meta { border-bottom: 5px solid #000; padding-bottom: 14px; margin-bottom: 28px; }
+
+  /* 卡片：黑框比浅灰底清楚 */
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .card { border: 2px solid #000; padding: 14px 18px 18px; line-height: 1.4; }
+  .card .n { font-size: 60px; font-weight: 700; line-height: 1.15; }
+
+  /* 引用 */
+  blockquote { margin: 0 0 20px; padding: 14px 24px; border-left: 10px solid #000; background: #e8e8e8; }
+  blockquote .who { display: block; margin-top: 6px; font-size: 26px; font-weight: 400; color: #222; }
+
+  /* 表格：设备上 border-collapse: collapse 会画不出单元格的边框，用 separate 加 spacing 0 */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; line-height: 1.4; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 2px solid #000; vertical-align: top; }
+  th { font-weight: 700; border-bottom-width: 5px; }
+
+  /* 开关和单选：白底细框，左边一个小方框（单选是圆）表示选没选，一眼和按钮分开。
+     可点的高度不小于 90 像素；选中后只改颜色，不改尺寸 */
+  .label { font-size: 26px; font-weight: 400; color: #222; margin: 0 0 8px; }
+  .toggles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .toggle { border: 3px solid #000; min-height: 96px; padding: 24px 18px; line-height: 1.3; }
+  .mark { display: inline-block; width: 30px; height: 30px; border: 3px solid #000; margin-right: 14px; vertical-align: -4px; }
+  .radio .mark { border-radius: 50%; }
+  /* 设备自带一组默认样式（选中、按下是黑底白字，链接有下划线）。要改它们，选择器前面加上类名，写得比默认的更具体 */
+  .toggle[data-toggle].checked { background: #fff; color: #000; }
+  .toggle[data-toggle].checked .mark { background: #000; }
+
+  /* 按钮：黑底白字、居中、加粗的大字，和开关、单选分开；按下时反过来，只改颜色。
+     次要按钮（.second）白底，保留粗框和大字。几个选项地位相同时用同一种样式、等宽 */
+  .actions { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-top: 28px; }
+  /* 文字用 flex 垂直居中：同一行的按钮被撑高、或者改了字号，字也还在正中。按钮里的文字整体包一层 span */
+  .btn { display: flex; align-items: center; justify-content: center; background: #000; color: #fff; border: 5px solid #000; min-height: 100px; padding: 16px 10px; text-align: center; font-size: 36px; font-weight: 700; line-height: 1.3; }
+  .btn.second { background: #fff; color: #000; }
+  .btn[data-action].pressed, .btn[data-run].pressed, a.btn[href].pressed { background: #fff; color: #000; }
+  .btn.second[data-action].pressed, .btn.second[data-run].pressed, a.btn.second[href].pressed { background: #000; color: #fff; }
+
+  /* 链接：电脑上打开。单独成行的链接做成块，可点的高度和按钮一样够大；边框加下划线的文字 */
+  a { color: #000; }
+  a.link[href] { display: block; border: 3px solid #000; padding: 22px 18px; text-decoration: underline; }
+  code { font-family: monospace; background: #e8e8e8; padding: 0 6px; }
+  /* 不想被拆到两行的短片段（数字加量词、日期、短的函数名） */
+  .nowrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+  <h1>页面骨架</h1>
+  <div class="meta">各种元素的最小例子 · 拷走后删掉用不上的部分</div>
+
+  <p>正文 32 像素、字重 500、行距 1.65，左右页边距 60 像素。先把结论写在最前面，细节往后放。不想被拆开的短片段这样写：<span class="nowrap">2,800台</span>、<span class="nowrap">46.3&nbsp;MB</span>。</p>
+
+  <h2>卡片</h2>
+  <div class="cards">
+    <div class="card"><div class="n">24</div>个 PR 已合并</div>
+    <div class="card"><div class="n">5</div>个 PR 还开着</div>
+    <div class="card"><div class="n">3</div>次发版</div>
+  </div>
+
+  <h2>引用</h2>
+  <blockquote>
+    字要大、要粗一点，行距和页边距宽松。
+    <span class="who">— 用户，谈墨水屏上的排版</span>
+  </blockquote>
+
+  <h2>表格</h2>
+  <table>
+    <tr><th>方案</th><th>好处</th><th>代价</th></tr>
+    <tr><td>A：先做后端</td><td>接口早定下来</td><td>界面晚两周</td></tr>
+    <tr><td>B：前后端一起</td><td>整体最快</td><td>要多一个人</td></tr>
+  </table>
+
+  <h2>开关和单选</h2>
+  <!-- 开关：值是 true 或 false。每个开关用不同的 data-name；要一开始就选中，class 里加 checked -->
+  <div class="label">可以多选</div>
+  <div class="toggles">
+    <div class="toggle" data-toggle data-name="含草稿"><span class="mark"></span>含草稿</div>
+    <div class="toggle checked" data-toggle data-name="含已关闭"><span class="mark"></span>含已关闭</div>
+  </div>
+  <!-- 单选组：同一个 data-name，值是选中那项的 data-value -->
+  <div class="label">选一个</div>
+  <div class="toggles">
+    <div class="toggle radio" data-toggle data-name="范围" data-value="只看本周"><span class="mark"></span>只看本周</div>
+    <div class="toggle radio" data-toggle data-name="范围" data-value="本月"><span class="mark"></span>本月</div>
+    <div class="toggle radio" data-toggle data-name="范围" data-value="全部"><span class="mark"></span>全部</div>
+  </div>
+
+  <!-- 链接：只支持 https。点了在电脑的浏览器里打开，不通知 agent -->
+  <a class="link" href="https://remarkable.com/">reMarkable 官网（在电脑上打开）</a>
+  <!-- 执行本机登记的命令：名字要先登记在 ~/.config/rmscreen/config.json 的 commands 里，没登记的点了不会执行。
+  <div class="btn" data-run="open-report"><span>打开报告（电脑上执行）</span></div>
+  -->
+
+  <!-- 按钮：data-action 的值会原样出现在回到对话的那一行里，起一个单看就知道该做什么的名字 -->
+  <div class="actions">
+    <div class="btn" data-action="按所选范围展开"><span>按所选范围展开</span></div>
+    <div class="btn second" data-action="先不处理"><span>先不处理</span></div>
+  </div>
+</body>
+</html>

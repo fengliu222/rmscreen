@@ -1,0 +1,25 @@
+[package]
+name = "screen_core"
+version = "0.1.0"
+edition = "2024"
+
+# staticlib: linked into the Qt program on the tablet.
+[lib]
+crate-type = ["staticlib"]
+
+# Blitz main branch, commit 0e8e7af (0.3.0-beta.5), pinned by git revision; Cargo.lock pins the rest.
+# Default features off, only `svg`; no blitz-net (lib.rs has its own tiny NetProvider).
+[dependencies]
+blitz-dom = { git = "https://github.com/DioxusLabs/blitz", rev = "0e8e7af75fb1b4ee362b03592ce2d979438a3cdd", default-features = false, features = ["svg"] }
+blitz-html = { git = "https://github.com/DioxusLabs/blitz", rev = "0e8e7af75fb1b4ee362b03592ce2d979438a3cdd", default-features = false }
+blitz-paint = { git = "https://github.com/DioxusLabs/blitz", rev = "0e8e7af75fb1b4ee362b03592ce2d979438a3cdd", default-features = false, features = ["svg"] }
+blitz-traits = { git = "https://github.com/DioxusLabs/blitz", rev = "0e8e7af75fb1b4ee362b03592ce2d979438a3cdd", default-features = false }
+anyrender = "0.15.0"
+anyrender_vello_cpu = "0.19.0"
+peniko = "0.6.0"
+data-url = "0.3.1"
+parley = { version = "0.13", default-features = false, features = ["std"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3

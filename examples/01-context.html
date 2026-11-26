@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>上下文：OTA 3.2 失败率升高，周五还能不能全量</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #000; }
+  body { font-family: sans-serif; font-size: 32px; font-weight: 500; line-height: 1.65; padding: 48px 60px 24px; }
+  h1 { font-size: 60px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 40px; font-weight: 700; line-height: 1.25; margin: 40px 0 14px; border-left: 12px solid #000; padding-left: 16px; }
+  p { margin: 0 0 20px; }
+  .meta, .small { font-size: 26px; font-weight: 400; color: #222; }
+  .meta { border-bottom: 5px solid #000; padding-bottom: 14px; margin-bottom: 28px; }
+  .sym { font-family: 'Noto Sans CJK SC'; }
+
+  blockquote { margin: 0 0 24px; padding: 14px 24px; border-left: 10px solid #000; background: #e8e8e8; }
+  blockquote .who { display: block; margin-top: 6px; font-size: 26px; font-weight: 400; color: #222; }
+
+  .answer { border: 5px solid #000; padding: 16px 24px; line-height: 1.5; }
+  .answer b { font-weight: 700; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .card { border: 4px solid #000; padding: 12px 16px 16px; font-size: 26px; font-weight: 400; line-height: 1.4; }
+  .card .n { font-size: 56px; font-weight: 700; line-height: 1.15; }
+
+  table { width: 100%; border-collapse: separate; border-spacing: 0; line-height: 1.4; font-size: 28px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 2px solid #000; vertical-align: top; }
+  th { font-weight: 700; border-bottom-width: 5px; }
+  td.when { width: 230px; font-weight: 700; white-space: nowrap; }
+  td.who { width: 200px; font-weight: 700; }
+  td.role { width: 220px; }
+  tr.now td { background: #e0e0e0; }
+
+  ul { margin: 0 0 20px; padding-left: 1.2em; }
+  li { margin-bottom: 6px; }
+
+  a { color: #000; }
+  .links { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  a.link[href] { display: block; border: 3px solid #000; padding: 18px 18px; min-height: 96px; text-decoration: none; line-height: 1.35; }
+  .link .small { display: block; }
+  a.link[href].pressed .small { color: #fff; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 8px; }
+  .btn { background: #000; color: #fff; border: 5px solid #000; min-height: 100px; padding: 22px 10px; text-align: center; font-size: 32px; font-weight: 700; line-height: 1.3; }
+  .btn.second { background: #fff; color: #000; }
+  .btn[data-action].pressed { background: #fff; color: #000; }
+  .btn.second[data-action].pressed { background: #000; color: #fff; }
+</style>
+</head>
+<body>
+  <h1>周五还能按时推全量吗？</h1>
+  <div class="meta">周敏在「固件发布」群里问的 · 11 月 26 日（周四）10:42 · 11:20 整理</div>
+
+  <blockquote>
+    3.2 的 OTA 这两天失败率好像涨了不少，客服那边也收到好几单「升级到一半卡住」的反馈。周五还能按原计划推全量吗？要推迟的话，我今天下午就得跟渠道那边说。
+    <span class="who">— 周敏，运营负责人</span>
+  </blockquote>
+
+  <div class="answer">
+    <b>简短回答：</b>失败集中在弱网下载大包这一步，原因已经找到，修复补丁今天上午提交了，但弱网测试下午 3 点才出结果。按原计划周五全量有风险，<b>需要今天 16:00 前定下来怎么推</b>。
+  </div>
+
+  <h2>现状</h2>
+  <div class="cards">
+    <div class="card"><div class="n">6.8%</div>3.2 灰度失败率，3.1 是 1.2%</div>
+    <div class="card"><div class="n">2,140</div>台设备已灰度，占全部 5%</div>
+    <div class="card"><div class="n">146</div>台升级失败，81% 卡在下载阶段</div>
+    <div class="card"><div class="n">11</div>单客服工单，都说「卡在 63%」</div>
+  </div>
+  <p>3.2 的固件包 46.3&nbsp;MB，比 3.1 大了 18&nbsp;MB，多出来的是离线语音模型。设备下载有一个 240 秒的总超时，弱网下平均只有 122&nbsp;KB/s，240 秒正好下到 63% 就被掐断，而且断了要从头再下，所以一直卡在同一个地方。校验和写入阶段只失败了 9 台，和 3.1 持平。</p>
+
+  <h2>时间线</h2>
+  <table>
+    <tr><td class="when">11/18 周三</td><td>3.2 固件提测，测试环境的 OTA 全部通过（办公室 Wi-Fi）</td></tr>
+    <tr><td class="when">11/20 周五</td><td>灰度 1%，当天失败率 2.3%，当时判断是样本太小</td></tr>
+    <tr><td class="when">11/23 周一</td><td>灰度扩到 5%，失败率升到 5.6%</td></tr>
+    <tr><td class="when">11/24 周二</td><td>客服收到第一批「卡在 63%」的工单，当天 7 单</td></tr>
+    <tr><td class="when">11/25 周三</td><td>陈涛复现：下载被 240 秒总超时掐断，且不续传</td></tr>
+    <tr class="now"><td class="when">11/26 周四</td><td>上午断点续传补丁提交；李可 15:00 前出弱网测试结果；16:00 前要定方案</td></tr>
+    <tr><td class="when">11/27 周五</td><td>原定全量日期，渠道那边已经排好了公告</td></tr>
+  </table>
+
+  <h2>相关的人</h2>
+  <table>
+    <tr><th>人</th><th>角色</th><th>和这件事的关系</th></tr>
+    <tr><td class="who">周敏</td><td class="role">运营负责人</td><td>提问的人；要在今天下午告诉渠道日期</td></tr>
+    <tr><td class="who">陈涛</td><td class="role">固件工程师</td><td>定位了下载中断的原因，写了断点续传补丁</td></tr>
+    <tr><td class="who">李可</td><td class="role">测试</td><td>补丁的弱网测试 12:00 开始跑，约 3 小时</td></tr>
+    <tr><td class="who">王一帆</td><td class="role">后端</td><td>管升级服务和 CDN，能做分批推送和按信号筛设备</td></tr>
+    <tr><td class="who">赵晴</td><td class="role">客服组长</td><td>汇总了 11 单工单，等一句对用户的统一说法</td></tr>
+  </table>
+
+  <h2>相关资料</h2>
+  <ul class="small">
+    <li>内部：Linear FW-412「3.2 OTA 下载中断后不续传」、OTA 灰度看板、客服工单汇总表（内部地址没有放到屏上）</li>
+  </ul>
+  <div class="links">
+    <a class="link" href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/Range_requests">HTTP 范围请求（断点续传的原理）<span class="small">MDN · 在电脑上打开</span></a>
+    <a class="link" href="https://source.android.com/docs/core/ota/ab">A/B 分区系统更新<span class="small">Android 官方文档 · 在电脑上打开</span></a>
+  </div>
+
+  <h2>下一步</h2>
+  <div class="actions">
+    <div class="btn" data-action="把三种推法整理成对比页">把三种推法整理成对比页</div>
+    <div class="btn second" data-action="起草给周敏的回复">起草给周敏的回复</div>
+    <div class="btn second" data-action="查失败设备的信号分布">查失败设备的信号分布</div>
+  </div>
+</body>
+</html>

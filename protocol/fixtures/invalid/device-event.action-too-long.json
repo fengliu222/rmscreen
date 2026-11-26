@@ -1,0 +1,12 @@
+{
+  "type": "event",
+  "page_id": "3f2c8a1e-6b4d-4e2a-9c71-0d5e8b2f4a10",
+  "kind": "action",
+  "action": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "element": "btn-expand",
+  "values": {
+    "focus": "印厂排期",
+    "draft": true
+  },
+  "system": null
+}

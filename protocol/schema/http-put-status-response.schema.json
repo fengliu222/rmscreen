@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "PUT /v1/screens/:screen/status 的 200 响应体",
+  "type": "object",
+  "properties": {
+    "device": {
+      "$ref": "#/$defs/device"
+    }
+  },
+  "required": [
+    "device"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "device": {
+      "enum": [
+        "online",
+        "offline"
+      ]
+    }
+  }
+}

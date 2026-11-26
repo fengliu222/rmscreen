@@ -1,0 +1,15 @@
+{
+  "type": "event",
+  "seq": 43,
+  "time": "2026-11-26T02:10:41.508Z",
+  "screen": "desk",
+  "page_id": "3f2c8a1e-6b4d-4e2a-9c71-0d5e8b2f4a10",
+  "kind": "change",
+  "action": null,
+  "element": "draft",
+  "values": {
+    "focus": "印厂排期",
+    "draft": false
+  },
+  "system": null
+}

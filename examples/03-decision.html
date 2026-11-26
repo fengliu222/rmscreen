@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>待决定：OTA 3.2 周五怎么推（三选一）</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #000; }
+  body { font-family: sans-serif; font-size: 32px; font-weight: 500; line-height: 1.65; padding: 48px 60px 24px; }
+  h1 { font-size: 60px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 40px; font-weight: 700; line-height: 1.25; margin: 40px 0 14px; border-left: 12px solid #000; padding-left: 16px; }
+  h3 { font-size: 34px; font-weight: 700; line-height: 1.3; margin: 0 0 10px; }
+  p { margin: 0 0 20px; }
+  .meta, .small { font-size: 26px; font-weight: 400; color: #222; }
+  .meta { border-bottom: 5px solid #000; padding-bottom: 14px; margin-bottom: 28px; }
+
+  table { width: 100%; border-collapse: separate; border-spacing: 0; line-height: 1.4; font-size: 28px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 2px solid #000; vertical-align: top; }
+  th { font-weight: 700; font-size: 30px; border-bottom-width: 5px; }
+  td.dim { width: 170px; font-weight: 700; }
+  th.pick { background: #000; color: #fff; }
+
+  .advice { border: 5px solid #000; padding: 14px 22px; margin-top: 24px; line-height: 1.5; }
+  .advice b { font-weight: 700; }
+
+  .label { font-size: 26px; font-weight: 400; color: #222; margin: 28px 0 8px; }
+  .toggles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .toggle { border: 3px solid #000; min-height: 96px; padding: 24px 18px; line-height: 1.3; font-weight: 700; }
+  .mark { display: inline-block; width: 30px; height: 30px; border: 3px solid #000; border-radius: 50%; margin-right: 14px; vertical-align: -4px; }
+  .toggle[data-toggle].checked { background: #fff; color: #000; }
+  .toggle[data-toggle].checked .mark { background: #000; }
+
+  .actions { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-top: 24px; }
+  .btn { background: #000; color: #fff; border: 5px solid #000; min-height: 100px; padding: 24px 10px; text-align: center; font-size: 36px; font-weight: 700; line-height: 1.3; }
+  .btn.second { background: #fff; color: #000; font-size: 28px; padding: 18px 10px; }
+  .btn[data-action].pressed { background: #fff; color: #000; }
+  .btn.second[data-action].pressed { background: #000; color: #fff; }
+
+  .option { border-top: 4px solid #000; padding: 14px 0 4px; margin-bottom: 16px; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: 28px; line-height: 1.5; }
+  .pc .head { font-weight: 700; border-bottom: 3px solid #000; margin-bottom: 8px; }
+  .pc ul { margin: 0 0 12px; padding-left: 1.1em; }
+  .pc li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+  <h1>OTA 3.2：周五怎么推？</h1>
+  <div class="meta">今天 16:00 前要定 · 定了以后通知渠道（周敏）和客服（赵晴） · 15:10 整理</div>
+
+  <p>灰度 5% 的失败率是 6.8%，原因是弱网下载大包被 240 秒总超时掐断、又不续传。断点续传补丁的弱网测试 50 次成功 49 次，但还没做完整回归，最快 12/2 回归完、12/4 能全量。全部设备约 42,800 台。</p>
+
+  <h2>三种推法</h2>
+  <table>
+    <tr><th></th><th>A 按时全量</th><th>B 推迟一周</th><th class="pick">C 分批推（建议）</th></tr>
+    <tr><td class="dim">怎么推</td><td>周五推给其余约 40,700 台，用现在的 3.2</td><td>等补丁回归完打成 3.2.1，12/4 周五再全量</td><td>周五先推网速快的约 12,800 台；其余 12/4 直接推 3.2.1</td></tr>
+    <tr><td class="dim">周五对外</td><td>照原计划公告</td><td>公告推迟一周</td><td>照常公告，写「分批推送」</td></tr>
+    <tr><td class="dim">预计失败</td><td>约 2,800 台</td><td>约 500 台</td><td>第一批约 150 台</td></tr>
+    <tr><td class="dim">额外工作</td><td>客服准备话术，半天</td><td>陈涛、李可回归，各 2 天</td><td>王一帆写筛选规则，1 天</td></tr>
+    <tr><td class="dim">客服压力</td><td>高，约 210 单</td><td>低</td><td>低到中</td></tr>
+  </table>
+  <p class="small" style="margin-top: 10px;">失败数按 3.2 的 6.8%、补丁后的 1.2% 估算；工单按每 100 台失败约 7.5 单估算。</p>
+
+  <div class="advice"><b>建议选 C：</b>网速快的设备 2 分钟内就能下完，碰不到这个 bug；周五对外的日期保住了，又不让 2,800 台设备卡一周。风险在筛选规则，王一帆说今晚能写完、周五上午验证。</div>
+
+  <div class="label">选一个，然后点「就这么定」</div>
+  <div class="toggles">
+    <div class="toggle radio" data-toggle data-name="推法" data-value="A按时全量"><span class="mark"></span>A 按时全量</div>
+    <div class="toggle radio" data-toggle data-name="推法" data-value="B推迟一周"><span class="mark"></span>B 推迟一周</div>
+    <div class="toggle radio" data-toggle data-name="推法" data-value="C分批推"><span class="mark"></span>C 分批推</div>
+  </div>
+  <div class="actions">
+    <div class="btn" data-action="就这么定">就这么定</div>
+    <div class="btn second" data-action="先问陈涛3.2.1最快哪天能出">先问陈涛 3.2.1 最快哪天能出</div>
+  </div>
+
+  <h2>每种推法的利弊</h2>
+  <div class="option">
+    <h3>A 按时全量</h3>
+    <div class="pc">
+      <div><div class="head">好处</div><ul>
+        <li>对外日期不变，渠道公告不用改。</li>
+        <li>不需要额外开发。</li>
+      </ul></div>
+      <div><div class="head">代价</div><ul>
+        <li>约 2,800 台会卡在 63%，按灰度期的比例约 210 单工单。</li>
+        <li>卡住的设备要等 3.2.1 才能救回来，这一周里用户会反复看到升级失败。</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="option">
+    <h3>B 推迟一周</h3>
+    <div class="pc">
+      <div><div class="head">好处</div><ul>
+        <li>补丁走完完整回归再上，失败率预计回到 3.1 的水平。</li>
+        <li>客服基本没有额外压力。</li>
+      </ul></div>
+      <div><div class="head">代价</div><ul>
+        <li>渠道公告要改，离线语音这个卖点晚一周；周敏今天下午就得去沟通。</li>
+        <li>已经失败的 146 台也要多等一周。</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="option">
+    <h3>C 分批推（建议）</h3>
+    <div class="pc">
+      <div><div class="head">好处</div><ul>
+        <li>对外仍然是「周五开始推送」。</li>
+        <li>第一批只选近 7 天平均网速高于 400&nbsp;KB/s 的设备，46.3&nbsp;MB 约 2 分钟下完，远在 240 秒以内。</li>
+        <li>其余设备直接拿到 3.2.1，不用经历一次失败。</li>
+      </ul></div>
+      <div><div class="head">代价</div><ul>
+        <li>王一帆今晚到周五上午要写好并验证按网速筛设备的规则。</li>
+        <li>有一周线上同时跑 3.1、3.2、3.2.1 三个版本，排查问题时要多看一眼版本号。</li>
+        <li>筛选规则如果写错，失败数会向方案 A 靠拢。</li>
+      </ul></div>
+    </div>
+  </div>
+</body>
+</html>

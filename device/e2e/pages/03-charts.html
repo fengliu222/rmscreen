@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>链路速查：一页 HTML 从电脑到屏上</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #000; }
+  body { font-family: sans-serif; font-size: 28px; line-height: 1.45; padding: 34px 48px 0; }
+  h1 { font-size: 50px; line-height: 1.2; margin: 0 0 4px; font-weight: 400; }
+  .meta { font-size: 23px; color: #444; border-bottom: 4px solid #000; padding-bottom: 12px; margin-bottom: 18px; }
+  h2 { font-size: 32px; margin: 18px 0 8px; font-weight: 400; border-left: 10px solid #000; padding-left: 14px; line-height: 1.2; }
+  table { border-collapse: collapse; width: 100%; font-size: 25px; line-height: 1.35; }
+  th, td { border: 2px solid #000; padding: 7px 12px; text-align: left; vertical-align: top; }
+  th { background: #000; color: #fff; font-weight: 400; }
+  td code { font-family: monospace; font-size: 24px; }
+  .note { font-size: 23px; color: #333; margin: 6px 0 0; }
+  .ask { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr; gap: 16px; margin-top: 10px; }
+  label.opt { display: flex; align-items: center; gap: 14px; border: 3px solid #000; padding: 12px 16px; font-size: 30px; }
+  label.opt input { width: 42px; height: 42px; margin: 0; }
+  .btn { border: 5px solid #000; text-align: center; font-size: 32px; padding: 10px 0; }
+  [data-action].pressed { background: #000; color: #fff; }
+</style>
+</head>
+<body>
+  <h1>链路速查：一页 HTML 从电脑到屏上</h1>
+  <div class="meta">表格与图表 · 数字来自本页写成之前的预跑：第 1 页连续推送 6 次</div>
+
+  <h2>去程和回程</h2>
+  <svg width="1308" height="300" viewBox="0 0 1308 300" font-family="Noto Sans CJK SC" font-size="22">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+    </defs>
+    <text x="0" y="22" font-size="20" fill="#333">去程：电脑推一页</text>
+    <g fill="#fff" stroke="#000" stroke-width="3">
+      <rect x="2" y="36" width="160" height="84"/>
+      <rect x="193" y="36" width="160" height="84"/>
+      <rect x="384" y="36" width="160" height="84" stroke-width="6"/>
+      <rect x="575" y="36" width="160" height="84" stroke-width="6"/>
+      <rect x="766" y="36" width="160" height="84"/>
+      <rect x="957" y="36" width="160" height="84"/>
+      <rect x="1146" y="36" width="160" height="84" fill="#000"/>
+    </g>
+    <g stroke="#000" stroke-width="3" marker-end="url(#arrow)">
+      <line x1="162" y1="78" x2="191" y2="78"/><line x1="353" y1="78" x2="382" y2="78"/><line x1="544" y1="78" x2="573" y2="78"/>
+      <line x1="735" y1="78" x2="764" y2="78"/><line x1="926" y1="78" x2="955" y2="78"/><line x1="1117" y1="78" x2="1144" y2="78"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="82" y="70">电脑</text><text x="82" y="100">rmpush</text>
+      <text x="273" y="70">USB 上的 TCP</text><text x="273" y="100">一行 JSON</text>
+      <text x="464" y="70">Blitz</text><text x="464" y="100">解析加排版</text>
+      <text x="655" y="70">Blitz</text><text x="655" y="100">画成长图</text>
+      <text x="846" y="70">Qt Quick</text><text x="846" y="100">画当前一屏</text>
+      <text x="1037" y="70">epaper 后端</text><text x="1037" y="100">挑刷新方式</text>
+      <text x="1226" y="70" fill="#fff">面板</text><text x="1226" y="100" fill="#fff">走完波形</text>
+    </g>
+    <text x="0" y="166" font-size="20" fill="#333">回程：手指点一下</text>
+    <g fill="#fff" stroke="#000" stroke-width="3">
+      <rect x="2" y="180" width="160" height="84"/>
+      <rect x="230" y="180" width="200" height="84" stroke-width="6"/>
+      <rect x="498" y="180" width="240" height="84" stroke-width="6"/>
+      <rect x="806" y="180" width="200" height="84"/>
+      <rect x="1074" y="180" width="232" height="84"/>
+    </g>
+    <g stroke="#000" stroke-width="3" marker-end="url(#arrow)">
+      <line x1="162" y1="222" x2="228" y2="222"/><line x1="430" y1="222" x2="496" y2="222"/><line x1="738" y1="222" x2="804" y2="222"/><line x1="1006" y1="222" x2="1072" y2="222"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="82" y="214">触摸屏</text><text x="82" y="244">按下</text>
+      <text x="330" y="214">Blitz 命中测试</text><text x="330" y="244">找 data-action</text>
+      <text x="618" y="214">加 pressed 类</text><text x="618" y="244">只重画这个元素</text>
+      <text x="906" y="214">Qt 只更新</text><text x="906" y="244">这一块区域</text>
+      <text x="1190" y="214">抬手后发 event</text><text x="1190" y="244">带上各选项的值</text>
+    </g>
+    <text x="654" y="292" text-anchor="middle" font-size="20" fill="#333">粗框是 Blitz（Rust）做的部分，其余是 Qt 和官方引擎</text>
+  </svg>
+
+  <h2>每一段花了多久（毫秒）</h2>
+  <svg width="1308" height="410" viewBox="0 0 1308 410" font-family="Noto Sans CJK SC" font-size="22">
+    <g stroke="#bbb" stroke-width="1">
+      <line x1="90" y1="270" x2="1190" y2="270"/><line x1="90" y1="200" x2="1190" y2="200"/><line x1="90" y1="130" x2="1190" y2="130"/><line x1="90" y1="60" x2="1190" y2="60"/>
+    </g>
+    <line x1="90" y1="340" x2="1190" y2="340" stroke="#000" stroke-width="3"/>
+    <line x1="90" y1="30" x2="90" y2="340" stroke="#000" stroke-width="3"/>
+    <g text-anchor="end" font-size="20">
+      <text x="78" y="347">0</text><text x="78" y="277">100</text><text x="78" y="207">200</text><text x="78" y="137">300</text><text x="78" y="67">400</text>
+    </g>
+    <g text-anchor="middle" font-size="20">
+      <text x="140" y="372">第 1 次</text><text x="340" y="372">第 2 次</text><text x="540" y="372">第 3 次</text><text x="740" y="372">第 4 次</text><text x="940" y="372">第 5 次</text><text x="1140" y="372">第 6 次</text>
+    </g>
+    <polyline fill="none" stroke="#000" stroke-width="5" points="140,53.1 340,56.2 540,53.5 740,51.2 940,56.8 1140,54.5"/>
+    <polyline fill="none" stroke="#000" stroke-width="3" points="140,202.1 340,201.1 540,200.8 740,201.1 940,199.8 1140,201.2"/>
+    <polyline fill="none" stroke="#000" stroke-width="3" stroke-dasharray="14 8" points="140,270.1 340,272.0 540,268.6 740,267.1 940,268.5 1140,267.8"/>
+    <polyline fill="none" stroke="#000" stroke-width="3" stroke-dasharray="3 7" points="140,283.3 340,286.8 540,286.7 740,285.7 940,291.4 1140,288.3"/>
+    <g fill="#000">
+      <circle cx="140" cy="53.1" r="8"/><circle cx="340" cy="56.2" r="8"/><circle cx="540" cy="53.5" r="8"/><circle cx="740" cy="51.2" r="8"/><circle cx="940" cy="56.8" r="8"/><circle cx="1140" cy="54.5" r="8"/>
+    </g>
+    <g fill="#fff" stroke="#000" stroke-width="3">
+      <rect x="133" y="195.1" width="14" height="14"/><rect x="333" y="194.1" width="14" height="14"/><rect x="533" y="193.8" width="14" height="14"/><rect x="733" y="194.1" width="14" height="14"/><rect x="933" y="192.8" width="14" height="14"/><rect x="1133" y="194.2" width="14" height="14"/>
+    </g>
+    <text x="1160" y="48">合计</text><text x="1160" y="78" font-size="20">405 到 413</text>
+    <text x="1160" y="196">绘制</text><text x="1160" y="226" font-size="20">197 到 200</text>
+    <text x="1160" y="262">排版 97 到 104</text>
+    <text x="1160" y="306">上屏 69 到 81</text>
+    <text x="640" y="402" text-anchor="middle" font-size="20" fill="#333">「合计」从设备收齐这一页算起，到画面交给官方引擎为止；Mac 上量到的往返比它多 6 到 7 毫秒</text>
+  </svg>
+
+  <h2>一次推送的时间都去了哪（6 次平均，合计 408 毫秒）</h2>
+  <svg width="1308" height="112" viewBox="0 0 1308 112" font-family="Noto Sans CJK SC" font-size="22">
+    <rect x="2" y="4" width="318" height="60" fill="#000"/>
+    <rect x="320" y="4" width="585" height="60" fill="#777"/>
+    <rect x="905" y="4" width="53" height="60" fill="#ccc"/>
+    <rect x="958" y="4" width="223" height="60" fill="#fff" stroke="#000" stroke-width="3"/>
+    <rect x="1181" y="4" width="24" height="60" fill="#000"/>
+    <rect x="2" y="4" width="1203" height="60" fill="none" stroke="#000" stroke-width="3"/>
+    <text x="161" y="42" text-anchor="middle" fill="#fff">解析加排版 108</text>
+    <text x="612" y="42" text-anchor="middle" fill="#fff">Blitz 绘制 199</text>
+    <text x="1069" y="42" text-anchor="middle">交给引擎 76</text>
+    <text x="931" y="96" text-anchor="middle" font-size="20">转成 Qt 像素 18</text>
+    <text x="1210" y="96" text-anchor="middle" font-size="20">其他 7</text>
+  </svg>
+
+  <h2>电脑和设备之间说的话</h2>
+  <table>
+    <tr><th>消息</th><th>方向</th><th>什么时候发</th><th>带什么</th></tr>
+    <tr><td><code>page</code></td><td>电脑 → 设备</td><td>要显示一页</td><td>页面 id、整页 HTML</td></tr>
+    <tr><td><code>displayed</code></td><td>设备 → 电脑</td><td>这一页已交给引擎</td><td>共几屏、各段耗时</td></tr>
+    <tr><td><code>event</code></td><td>设备 → 电脑</td><td>点了带 <code>data-action</code> 的元素</td><td>动作名、元素、所有选项的值</td></tr>
+    <tr><td><code>change</code></td><td>设备 → 电脑</td><td>勾选项或单选组变了</td><td>元素、所有选项的值</td></tr>
+    <tr><td><code>trace</code></td><td>设备 → 电脑</td><td>每次按下、点按、翻屏之后</td><td>命中、重画、上屏各花多久</td></tr>
+    <tr><td><code>grab</code> <code>tap</code> <code>swipe</code></td><td>电脑 → 设备</td><td>调试用</td><td>抓图、模拟点按、模拟滑动</td></tr>
+  </table>
+
+  <h2>这一页的图表在屏上看起来</h2>
+  <div class="ask">
+    <label class="opt"><input type="radio" name="legible" value="clear"> 清楚</label>
+    <label class="opt"><input type="radio" name="legible" value="ok"> 一般</label>
+    <label class="opt"><input type="radio" name="legible" value="poor"> 费劲</label>
+    <div class="btn" id="save" data-action="save-opinion">记下来</div>
+  </div>
+</body>
+</html>

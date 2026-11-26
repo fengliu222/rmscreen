@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>今日进展：11 月 26 日（周四），四个项目</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #000; }
+  body { font-family: sans-serif; font-size: 32px; font-weight: 500; line-height: 1.65; padding: 48px 60px 24px; }
+  h1 { font-size: 60px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 40px; font-weight: 700; line-height: 1.25; margin: 40px 0 14px; border-left: 12px solid #000; padding-left: 16px; }
+  p { margin: 0 0 20px; }
+  .meta, .small { font-size: 26px; font-weight: 400; color: #222; }
+  .meta { border-bottom: 5px solid #000; padding-bottom: 14px; margin-bottom: 28px; }
+
+  .tag { display: inline-block; margin-left: 14px; padding: 2px 14px; font-size: 26px; font-weight: 700; line-height: 1.4; vertical-align: 6px; border: 3px solid #000; }
+  .tag.hot { background: #000; color: #fff; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; margin-bottom: 8px; }
+  .card { border: 4px solid #000; padding: 12px 16px 16px; font-size: 26px; font-weight: 400; line-height: 1.4; }
+  .card .n { font-size: 56px; font-weight: 700; line-height: 1.15; }
+
+  .chart { margin: 0 0 8px; }
+  .chart svg { display: block; }
+  .caption { font-size: 26px; font-weight: 400; color: #222; line-height: 1.5; margin: 0 0 12px; }
+
+  ul { margin: 0 0 8px; padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  li b { font-weight: 700; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+  .btn { background: #000; color: #fff; border: 5px solid #000; min-height: 100px; padding: 22px 10px; text-align: center; font-size: 34px; font-weight: 700; line-height: 1.3; }
+  .btn.second { background: #fff; color: #000; }
+  .btn[data-action].pressed { background: #fff; color: #000; }
+  .btn.second[data-action].pressed { background: #000; color: #fff; }
+</style>
+</head>
+<body>
+  <h1>今日进展 · 11 月 26 日</h1>
+  <div class="meta">周四 · 截至 15:30 · 固件 OTA、App、数据看板、招聘四个项目</div>
+
+  <div class="cards">
+    <div class="card"><div class="n">6.8%</div>OTA 3.2 灰度失败率（146 / 2,140 台）</div>
+    <div class="card"><div class="n">49/50</div>断点续传补丁弱网测试通过</div>
+    <div class="card"><div class="n">0.14%</div>Android 崩溃率，昨天是 0.21%</div>
+    <div class="card"><div class="n">12/18</div>张报表已迁到新看板</div>
+  </div>
+
+  <div class="actions">
+    <div class="btn" data-action="列出明天的计划">列出明天的计划</div>
+    <div class="btn second" data-action="展开OTA失败设备的明细">展开 OTA 失败设备的明细</div>
+  </div>
+
+  <h2>OTA 3.2 每天的升级失败率</h2>
+  <p class="caption">每天新发起升级的设备里失败的比例。灰色柱是 1% 灰度阶段，黑色柱是扩到 5% 之后，空心柱是今天（到 15:30 为止）。横虚线是 3.1 版本的水平 1.2%。</p>
+  <div class="chart">
+    <svg width="1284" height="540" viewBox="0 0 1284 540">
+      <!-- 网格线和纵轴刻度 -->
+      <g stroke="#bbb" stroke-width="2">
+        <line x1="100" y1="90" x2="1270" y2="90"/>
+        <line x1="100" y1="180" x2="1270" y2="180"/>
+        <line x1="100" y1="270" x2="1270" y2="270"/>
+        <line x1="100" y1="360" x2="1270" y2="360"/>
+      </g>
+      <g>
+        <text x="84" y="99" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="end">8%</text>
+        <text x="84" y="189" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="end">6%</text>
+        <text x="84" y="279" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="end">4%</text>
+        <text x="84" y="369" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="end">2%</text>
+        <text x="84" y="459" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="end">0</text>
+      </g>
+      <!-- 3.1 的水平：1.2% -->
+      <line x1="100" y1="396" x2="1270" y2="396" stroke="#000" stroke-width="3" stroke-dasharray="12 8"/>
+      <!-- 灰度从 1% 扩到 5% 的分界 -->
+      <line x1="601" y1="40" x2="601" y2="450" stroke="#000" stroke-width="3" stroke-dasharray="8 8"/>
+      <text x="615" y="58" font-family="Noto Sans CJK SC" font-size="26" font-weight="700" fill="#000">灰度从 1% 扩到 5%</text>
+      <!-- 柱子 -->
+      <g stroke="#000" stroke-width="3">
+        <rect x="133" y="346.5" width="100" height="103.5" fill="#aaa"/>
+        <rect x="300" y="364.5" width="100" height="85.5" fill="#aaa"/>
+        <rect x="467" y="342" width="100" height="108" fill="#aaa"/>
+        <rect x="634" y="198" width="100" height="252" fill="#000"/>
+        <rect x="801" y="117" width="100" height="333" fill="#000"/>
+        <rect x="968" y="135" width="100" height="315" fill="#000"/>
+        <rect x="1136.5" y="154.5" width="97" height="294" fill="#fff" stroke-width="5"/>
+      </g>
+      <!-- 数值直接标在柱子上方 -->
+      <g>
+        <text x="183" y="334" font-family="Noto Sans CJK SC" font-size="28" font-weight="700" fill="#000" text-anchor="middle">2.3%</text>
+        <text x="350" y="352" font-family="Noto Sans CJK SC" font-size="28" font-weight="700" fill="#000" text-anchor="middle">1.9%</text>
+        <text x="517" y="330" font-family="Noto Sans CJK SC" font-size="28" font-weight="700" fill="#000" text-anchor="middle">2.4%</text>
+        <text x="684" y="186" font-family="Noto Sans CJK SC" font-size="28" font-weight="700" fill="#000" text-anchor="middle">5.6%</text>
+        <text x="851" y="105" font-family="Noto Sans CJK SC" font-size="28" font-weight="700" fill="#000" text-anchor="middle">7.4%</text>
+        <text x="1018" y="123" font-family="Noto Sans CJK SC" font-size="28" font-weight="700" fill="#000" text-anchor="middle">7.0%</text>
+        <text x="1185" y="141" font-family="Noto Sans CJK SC" font-size="28" font-weight="700" fill="#000" text-anchor="middle">6.6%</text>
+      </g>
+      <!-- 横轴 -->
+      <line x1="100" y1="450" x2="1270" y2="450" stroke="#000" stroke-width="3"/>
+      <g>
+        <text x="183" y="488" font-family="Noto Sans CJK SC" font-size="26" font-weight="500" fill="#000" text-anchor="middle">11/20</text>
+        <text x="350" y="488" font-family="Noto Sans CJK SC" font-size="26" font-weight="500" fill="#000" text-anchor="middle">11/21</text>
+        <text x="517" y="488" font-family="Noto Sans CJK SC" font-size="26" font-weight="500" fill="#000" text-anchor="middle">11/22</text>
+        <text x="684" y="488" font-family="Noto Sans CJK SC" font-size="26" font-weight="500" fill="#000" text-anchor="middle">11/23</text>
+        <text x="851" y="488" font-family="Noto Sans CJK SC" font-size="26" font-weight="500" fill="#000" text-anchor="middle">11/24</text>
+        <text x="1018" y="488" font-family="Noto Sans CJK SC" font-size="26" font-weight="500" fill="#000" text-anchor="middle">11/25</text>
+        <text x="1185" y="488" font-weight="700" font-family="Noto Sans CJK SC" font-size="26" fill="#000" text-anchor="middle">11/26</text>
+      </g>
+      <g>
+        <text x="183" y="522" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="middle">周五</text>
+        <text x="350" y="522" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="middle">周六</text>
+        <text x="517" y="522" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="middle">周日</text>
+        <text x="684" y="522" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="middle">周一</text>
+        <text x="851" y="522" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="middle">周二</text>
+        <text x="1018" y="522" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="middle">周三</text>
+        <text x="1185" y="522" font-family="Noto Sans CJK SC" font-size="24" font-weight="400" fill="#222" text-anchor="middle">今天</text>
+      </g>
+    </svg>
+  </div>
+
+  <h2>固件 3.2 OTA<span class="tag hot">今天要拍板</span></h2>
+  <ul>
+    <li>灰度 5%，共 2,140 台，累计失败 146 台（6.8%），今天新增失败 23 台。</li>
+    <li>断点续传补丁改了 312 行，上午提交，代码评审已通过。</li>
+    <li>李可的弱网测试（模拟 -80&nbsp;dBm、限速 100&nbsp;KB/s）跑完：升级 50 次成功 49 次，唯一失败的那次是测试机掉电，和补丁无关。</li>
+    <li>周五怎么推：已整理成三个方案，<b>16:00 前拍板</b>，拍板后通知渠道和客服。</li>
+  </ul>
+
+  <h2>App 3.2<span class="tag">正常</span></h2>
+  <ul>
+    <li>iOS 3.2.0 今天 09:10 过审，从提审到通过 26 小时，定在下周一上架。</li>
+    <li>Android 崩溃率从 0.21% 降到 0.14%，修掉 2 个崩溃：蓝牙重连时的空指针、相册权限被拒后的闪退。</li>
+    <li>今天关掉 9 个 issue，新开 4 个，还剩 17 个，其中 3 个标了「上架前必须修」。</li>
+  </ul>
+
+  <h2>数据看板迁移<span class="tag">正常</span></h2>
+  <ul>
+    <li>18 张报表迁完 12 张（67%），今天迁了 3 张，剩下 6 张计划下周三前迁完。</li>
+    <li>日活设备数新旧口径差 0.4%，原因是旧看板按 UTC 切天，新看板按北京时间；周五统一成北京时间。</li>
+  </ul>
+
+  <h2>招聘<span class="tag">正常</span></h2>
+  <ul>
+    <li>嵌入式工程师面试 3 场，1 人进终面，约在下周二。</li>
+    <li>测试工程师的职位今天发出，到 15:30 收到简历 14 份，筛出 4 份约初面。</li>
+  </ul>
+
+</body>
+</html>

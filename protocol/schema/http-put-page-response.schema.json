@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "PUT /v1/screens/:screen/page 的 200 响应体",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "device": {
+      "$ref": "#/$defs/device"
+    },
+    "displayed": {
+      "type": "boolean"
+    },
+    "screens": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "truncated": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "description": "设备回 page_error 时是它给的 message，其余情况为 null",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "last_seq": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "id",
+    "device",
+    "displayed",
+    "screens",
+    "truncated",
+    "error",
+    "last_seq"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "displayed": {
+        "const": true
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "device": {
+        "const": "online"
+      },
+      "screens": {
+        "type": "integer"
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "error": {
+        "type": "null"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "screens": {
+        "type": "null"
+      },
+      "truncated": {
+        "type": "null"
+      }
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "device": {
+      "enum": [
+        "online",
+        "offline"
+      ]
+    }
+  }
+}

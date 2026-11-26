@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "PUT /v1/screens/:screen/status 的请求体",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^[^\\p{Cc}]*$"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false
+}

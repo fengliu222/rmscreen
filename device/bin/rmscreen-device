@@ -10,6 +10,11 @@
 #                                    that port of the tablet's 127.0.0.1 (see app/main.cpp)
 #   rmscreen-device stop             end it; the stock UI comes back (not in --dev mode)
 #   rmscreen-device status           program running? stock UI state? connected to the Server?
+#   rmscreen-device autostart on|off|status
+#                                    on: from the next boot, the tablet starts the stock UI and
+#                                    switches to the program about 20 s later (rmscreen.service,
+#                                    copied to /etc/systemd/system/). off: removes it again. Neither
+#                                    touches the program running now
 #   rmscreen-device logs [lines]     the end of the program's log on the tablet
 #   rmscreen-device shot <file.png>  a screenshot through the Server
 #   rmscreen-device ssh [command]    a shell (or one command) on the tablet
@@ -23,6 +28,8 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 CONF=${RMSCREEN_CONFIG_DIR:-$HOME/.config/rmscreen}
 DIR=/home/root/rmscreen
 APP=rmscreen-screen
+UNIT=/etc/systemd/system/rmscreen.service
+LINK=/etc/systemd/system/multi-user.target.wants/rmscreen.service
 CJK_FONT=${RMSCREEN_CJK_FONT:-$HOME/.cache/rmscreen/fonts/NotoSansCJKsc-RegularMediumBold.ttc}
 
 die() { echo "rmscreen-device: $*" >&2; exit 1; }
@@ -68,6 +75,7 @@ install)
   printf '{ "server": "%s", "screen": "%s" }\n' "$server" "$screen" | rm_ssh "cat > $DIR/config.json"
   echo "  wrote $DIR/config.json (server $server, screen $screen)"
   rm_ssh "pidof $APP >/dev/null" && echo "the program is running: restart it (stop, start) to use the new files" || true
+  rm_ssh "[ -f $UNIT ] && ! cmp -s $UNIT $DIR/rmscreen.service" && echo "autostart is on with an older rmscreen.service: rmscreen-device autostart on to update it" || true
   ;;
 start)
   script=run.sh
@@ -75,6 +83,7 @@ start)
   # Waits until the program runs, or prints the reason the script gave for refusing.
   rm_ssh "cd $DIR
     if pidof $APP >/dev/null; then echo 'already running'; exit 0; fi
+    if [ -f run.pid ] && kill -0 \$(cat run.pid) 2>/dev/null; then echo 'already starting: run.sh is running (at boot rmscreen.service waits about 20 s before the program starts)'; exit 0; fi
     before=\$(cat xochitl-times.log 2>/dev/null | wc -l)
     ${RMSCREEN_DEBUG_PORT:+RMSCREEN_DEBUG_PORT=$RMSCREEN_DEBUG_PORT} setsid nohup ./$script </dev/null >>start.log 2>&1 &
     n=0
@@ -101,11 +110,42 @@ stop)
   ;;
 status)
   rm_ssh "cd $DIR 2>/dev/null || { echo 'not installed'; exit 0; }
-    if pidof $APP >/dev/null; then echo \"program: running (pid \$(pidof $APP), \$([ -f run.pid ] && echo run.sh || echo --dev))\"; else echo 'program: not running'; fi
+    if ! pidof $APP >/dev/null; then
+      [ -f run.pid ] && kill -0 \$(cat run.pid) 2>/dev/null && echo 'program: starting (run.sh is running; at boot rmscreen.service waits about 20 s)' || echo 'program: not running'
+    elif [ ! -f run.pid ]; then echo \"program: running (pid \$(pidof $APP), --dev)\"
+    elif [ \"\$(cat run.pid)\" = \"\$(systemctl show -p MainPID --value rmscreen 2>/dev/null)\" ]; then echo \"program: running (pid \$(pidof $APP), run.sh, started at boot by rmscreen.service)\"
+    else echo \"program: running (pid \$(pidof $APP), run.sh, started with rmscreen-device start)\"; fi
     echo \"xochitl: \$(systemctl is-active xochitl)\"
+    echo \"autostart: \$([ -e $LINK ] && echo on || echo off)\"
     echo \"tablet config: \$(cat config.json 2>/dev/null)\""
   server=$(field config.json server) && screen=$(field config.json screen) &&
     echo "Server says: $(curl -s -m 5 "$server/v1/screens/$screen" || echo "no answer from $server")" || true
+  ;;
+autostart)
+  case ${1:-} in
+  on)
+    # Only the unit file and its link go to the system partition; everything else stays in $DIR.
+    rm_ssh "[ -f $DIR/rmscreen.service ] && [ -x $DIR/run.sh ] || { echo 'not installed: rmscreen-device install first'; exit 1; }
+      free=\$(df -k / | awk 'NR == 2 {print \$4}')
+      [ \"\$free\" -gt 1024 ] || { echo \"only \$free KB free on the system partition, not writing to it\"; exit 1; }
+      cp $DIR/rmscreen.service $UNIT && ln -sf $UNIT $LINK && systemctl daemon-reload || exit 1
+      echo 'autostart on: from the next boot the stock UI comes up first and the program takes over about 20 s later'
+      echo 'wrote $UNIT and the link $LINK; the program running now is not affected'"
+    ;;
+  off)
+    rm_ssh "rm -f $LINK $UNIT && systemctl daemon-reload || exit 1
+      echo 'autostart off: the next boot stays in the stock UI; the program running now is not affected'
+      ls /etc/systemd/system /etc/systemd/system/multi-user.target.wants | grep rmscreen && echo 'left over (see above)' || true"
+    ;;
+  status)
+    rm_ssh "if [ -e $LINK ] && [ -f $UNIT ]; then
+        echo \"autostart: on\$(cmp -s $UNIT $DIR/rmscreen.service || echo ', but $UNIT differs from the installed $DIR/rmscreen.service: rmscreen-device autostart on to update it')\"
+      elif [ -e $LINK ] || [ -f $UNIT ]; then echo 'autostart: half set up ('\$(ls $LINK $UNIT 2>/dev/null)'): rmscreen-device autostart on or off'
+      else echo 'autostart: off'; fi
+      echo \"rmscreen.service this boot: \$(systemctl is-active rmscreen 2>/dev/null)\$([ -f $DIR/run.pid ] && [ \"\$(cat $DIR/run.pid)\" = \"\$(systemctl show -p MainPID --value rmscreen 2>/dev/null)\" ] && echo ', running the program')\""
+    ;;
+  *) die "usage: rmscreen-device autostart on|off|status" ;;
+  esac
   ;;
 logs)
   rm_ssh "tail -n ${1:-40} $DIR/$APP.log"
@@ -120,7 +160,7 @@ ssh)
   rm_ssh "$@"
   ;;
 *)
-  sed -n '2,/^#$/s/^# \{0,1\}//p' "$0"
+  sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"
   exit 2
   ;;
 esac

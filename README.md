@@ -11,7 +11,7 @@ To get the code: `git clone https://github.com/fengliu222/rmscreen`
 ## Know this before you install
 
 - **The Server has no login and no password.** Each screen gets a random 24-character screen name when you set it up, and that name is the only thing keeping others out: anyone who knows it can push pages to your tablet and can pretend to be the tablet and send a line into your agent. The name is stored in `~/.config/rmscreen/config.json`. `rmscreen` itself only ever shows its first 4 characters, but the full name appears in the output of `device/bin/rmscreen-device install`, `status` and `logs`, in the log lines a failed `start` prints, and in the logs of a local `wrangler dev`. Don't share that file, any address that contains the name, or output that contains it. The line sent into an agent is limited to one fixed-format line, and the skill tells agents to check it before acting, but the screen name is the only gate.
-- **The tablet program takes over the screen.** The tablet's own interface is stopped while it runs, so you can't read or take notes on the tablet. Tap "退出" (Exit) at the right end of the status bar at the bottom, or run `device/bin/rmscreen-device stop` on the computer, to get the tablet's interface back. After the tablet restarts, the program does not start by itself.
+- **The tablet program takes over the screen.** The tablet's own interface is stopped while it runs, so you can't read or take notes on the tablet. Tap "退出" (Exit) at the right end of the status bar at the bottom, or run `device/bin/rmscreen-device stop` on the computer, to get the tablet's interface back. After the tablet restarts, the program does not start by itself unless you turn on starting at boot (off by default, see step 5).
 - **Taps come back into the conversation by themselves only in Rex, and only verified with Claude Code.** Pushing pages works anywhere. For taps to arrive as a new message in the agent's conversation, the agent has to run in a [Rex](https://www.superlogical.com/rex/docs) terminal and report its state to Rex. Elsewhere, the agent has to wait for taps itself with `rmscreen wait`, with the limits described in [Using it outside Rex](#using-it-outside-rex).
 - **Only one setup has been verified:** an Apple Silicon Mac on macOS 27.2, a reMarkable 2 on firmware 3.29.2.1, Apple `container` 1.2.0. Nobody has yet installed it from scratch on a new Mac and a tablet that never had it.
 
@@ -110,9 +110,11 @@ it by hand. So:
   command, so with it only look things up (status, logs, addresses) and run the commands the docs
   give. Ask me before changing anything else outside /home/root/rmscreen/. If ssh says the host key
   doesn't match, tell me; don't delete or edit known_hosts.
-- Don't touch the system partition (tiny, and a firmware update replaces it). Don't make the
-  program start at boot: it takes over the screen, so the tablet would have no usable interface.
-  Don't disable or mask services, and ask me before rebooting the tablet.
+- Don't write to the system partition (tiny, and a firmware update replaces it), and don't make
+  the program start at boot in any way of your own. The only way is `rmscreen-device autostart
+  on`, and only when I ask for it; first tell me what I'll see at boot and how to turn it off. It
+  is built so the worst case is the tablet's own interface; the tablet must never be left without
+  a usable interface. Don't disable or mask services, and ask me before rebooting the tablet.
 - If the tablet's own interface (xochitl) is started more than 4 times within 10 minutes, the
   tablet reboots itself, and right after a firmware update it may fall back to the old system. So
   don't start and stop the program over and over. If `start` is refused, do what step 5 of the
@@ -224,6 +226,8 @@ These are the steps the agent follows; you can also do them yourself. Run every 
 
    `install` copies the program, fonts and scripts to `/home/root/rmscreen/` over Wi-Fi; its output includes the full screen name. `start` stops the tablet's own interface and prints "running (pid …, run.sh)" when the program is up; the tablet shows the standby page "已连接，等待页面" (connected, waiting for a page). When `rmscreen info` says "设备：在线" (tablet online), everything is connected. If `start` prints a line beginning with `refused`, read it. "xochitl was started N times in the last 10 minutes": wait a few minutes and run `start` once more. "xochitl is not running": something else probably has the screen; an agent stops here and asks you, and you read "xochitl 启动次数的保护" in `device/README.md` before starting anything by hand.
 
+   Optional, off by default: `device/bin/rmscreen-device autostart on` makes the tablet come back to the program by itself after it restarts. At boot the tablet's own interface comes up as usual (with its lock screen, if it has a passcode), and about 20 seconds later the program takes over, without waiting for the passcode. `autostart off` turns it off. It writes one service file and its link under `/etc/systemd/system/` and nothing else; a firmware update removes them, so turn it on again after an update. If anything goes wrong (the program can't start, it is refused, you tap "退出"), the tablet stays in its own interface and nothing retries. Details under "开机自动进入程序" in `device/README.md`.
+
 6. **Install the skill.** This links `skill/rmscreen` to `~/.claude/skills/rmscreen`, `~/.codex/skills/rmscreen` and `~/.agents/skills/rmscreen`:
 
    ```sh
@@ -238,7 +242,7 @@ These are the steps the agent follows; you can also do them yourself. Run every 
 
 - Tell your agent "put it on the screen" or similar; it writes a page following the skill and pushes it with `rmscreen show`. Tap a button on the tablet and a line `[rmscreen] 用户在第二块屏上点了「…」…` appears in that agent's conversation (in Rex), and it carries on.
 - On the tablet: swipe left or right, or tap the left or right edge, to turn screens within a page; swipe up or down to move between the last 10 pages. Press the power button once to blank the screen and put the tablet to sleep; press it again to wake it and reconnect. Tap "退出" (Exit) at the right end of the status bar to get back to the tablet's own interface.
-- Start and stop the tablet program with `device/bin/rmscreen-device start`, `stop`, `status`. After the tablet restarts, run `start` once. If the tablet's Wi-Fi address changes, find the new one as described under "Wi-Fi 地址变了怎么办" in `device/README.md`.
+- Start and stop the tablet program with `device/bin/rmscreen-device start`, `stop`, `status`. After the tablet restarts, run `start` once, unless starting at boot is on (`rmscreen-device autostart status`). If the tablet's Wi-Fi address changes, find the new one as described under "Wi-Fi 地址变了怎么办" in `device/README.md`.
 - Links on a page open in the computer's default browser when tapped (https only). Commands you want to run on the computer with one tap are registered under `commands` in `~/.config/rmscreen/config.json` (see `cli/README.md`).
 - Every page pushed is saved under `~/.local/share/rmscreen/history/`.
 
@@ -317,12 +321,13 @@ One Mac manages one tablet. The Mac keeps one screen name, one tablet address an
 
 1. **Blitz is still in beta.** Known: justified text doesn't work for Chinese, and punctuation isn't compressed; tables with `border-collapse: collapse` draw no cell borders; links with `display: flex` have no underline; a page just a little taller than one screen gets an extra blank screen; a screen break can cut through a bordered button or card. How pages work around these is in `skill/rmscreen/page-guide.md`.
 2. **The official e-paper backend is closed source and changes with the firmware.** Only its public interface is used, but every firmware update needs re-checking. Turn off the tablet's automatic updates.
-3. **The tablet's own interface may start at most 4 times in 10 minutes**; one more and the tablet reboots itself. `run.sh` guards against this; see "xochitl 启动次数的保护" in `device/README.md`.
-4. **Heavy traffic over the USB cable hangs it** until it is unplugged and plugged back in. Installing the program and copying the font go over Wi-Fi.
-5. **Sleep and wake.** Pressing the power button to sleep, and again to wake and reconnect, is implemented; waking with a real button press needs more people to try it. During development the tablet once went to sleep and needed someone to press the power button; what happened is in `device/e2e/sleep.md`.
-6. **The Server has no login and no password**; the screen name is the only gate (see "Know this before you install"). Links and registered commands only run if they were on the page when it was pushed; the skill tells agents to check that the page id and action name in the line are ones they wrote.
-7. **The tablet's built-in crash reporter collects crash records of our program** and may upload them to reMarkable.
-8. **Idle connections can be dropped silently.** A WebSocket connection with no traffic can be cut after a few minutes without either side being told. The tablet and the listener both ping regularly and reconnect when they hear nothing for too long (`device/README.md`, `cli/README.md`); `rmscreen info` says so when the listener hasn't confirmed its connection for too long.
+3. **The tablet's own interface may start at most 4 times in 10 minutes**; one more and the tablet reboots itself. `run.sh` guards against this; see "xochitl 启动次数的保护" in `device/README.md`. Its count includes starts before a reboot, so with starting at boot on, the third boot within 10 minutes stays in the tablet's own interface.
+4. **Starting at boot has been tried with `systemctl reboot` and once after the battery ran out** (the tablet switched itself on when plugged in), not yet with holding the power button to switch off and on. A firmware update removes it (see step 5). While the program runs, the tablet's own low-battery warning is not running either: the tablet switches off at about 8% without a warning on the screen.
+5. **Heavy traffic over the USB cable hangs it** until it is unplugged and plugged back in. Installing the program and copying the font go over Wi-Fi.
+6. **Sleep and wake.** Pressing the power button to sleep, and again to wake and reconnect, is implemented; waking with a real button press needs more people to try it. During development the tablet once went to sleep and needed someone to press the power button; what happened is in `device/e2e/sleep.md`.
+7. **The Server has no login and no password**; the screen name is the only gate (see "Know this before you install"). Links and registered commands only run if they were on the page when it was pushed; the skill tells agents to check that the page id and action name in the line are ones they wrote.
+8. **The tablet's built-in crash reporter collects crash records of our program** and may upload them to reMarkable.
+9. **Idle connections can be dropped silently.** A WebSocket connection with no traffic can be cut after a few minutes without either side being told. The tablet and the listener both ping regularly and reconnect when they hear nothing for too long (`device/README.md`, `cli/README.md`); `rmscreen info` says so when the listener hasn't confirmed its connection for too long.
 
 ## License
 

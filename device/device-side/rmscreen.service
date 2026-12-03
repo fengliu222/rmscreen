@@ -1,0 +1,23 @@
+# Starts the screen program at boot in place of the stock UI. Off by default:
+# `rmscreen-device autostart on` copies this file to /etc/systemd/system/ and links it from
+# multi-user.target.wants/; `autostart off` removes both. Nothing else on the system partition.
+#
+# xochitl starts at boot as usual; `run.sh boot` waits until it is running and has had time to
+# come up, then does what `rmscreen-device start` does. However the program ends, run.sh starts
+# xochitl again (not while the tablet shuts down), and this service is not restarted.
+#
+# No ordering on xochitl.service on purpose: run.sh starts xochitl while this service may have a
+# stop job queued, and an After= would order that start behind the stop, which waits for run.sh.
+[Unit]
+Description=rmscreen screen program in place of the stock UI
+RequiresMountsFor=/home/root/rmscreen
+ConditionPathExists=/home/root/rmscreen/run.sh
+
+[Service]
+Type=simple
+ExecStart=/home/root/rmscreen/run.sh boot
+Environment=HOME=/home/root
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

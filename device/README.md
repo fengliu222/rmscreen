@@ -49,7 +49,7 @@ reMarkable 2 上的渲染程序 `rmscreen-screen`：把收到的 HTML 排版显�
 | `app/` | Qt 程序 |
 | `assets/fonts/` | 西文字体 |
 | `assets/standby.html` | 待机页 |
-| `device-side/` | 装到设备上的脚本：`run.sh`（带保护的包装脚本）、`dev.sh`（开发用）、`env.sh`、`fonts.conf` |
+| `device-side/` | 装到设备上的脚本：`run.sh`（带保护的包装脚本）、`dev.sh`（开发用）、`env.sh`、`fonts.conf`、`rmscreen.service`（开机自启的服务配置） |
 | `bin/rmscreen-device` | Mac 上的管理脚本 |
 | `e2e/` | 验证脚本 |
 
@@ -129,6 +129,43 @@ device/bin/rmscreen-device stop                 # 程序退出，官方界面回
 
 `install` 时程序要是正在跑，新文件要重启程序（`stop`，`start`）才生效。
 
+## 开机自动进入程序（可选，默认关）
+
+打开之后，设备每次开机先照常出现官方界面，大约 20 秒后自动换成我们的程序，连上 Server，回到上次看的那一页。实测（2026-12-03，4 次进入程序的开机）：xochitl 在开机后 9 秒左右启动，官方界面露出 20.2 到 20.5 秒；从 `systemctl reboot` 到程序在线 49 到 51 秒。
+
+```sh
+device/bin/rmscreen-device autostart on       # 从下次开机起生效
+device/bin/rmscreen-device autostart status   # 开没开；这次开机是不是由它带起的程序
+device/bin/rmscreen-device autostart off      # 下次开机停在官方界面
+```
+
+`on` 和 `off` 都不碰正在跑的程序，只管下次开机。重复执行不出错。`on` 要先 `install` 过（它用的是 `install` 拷到设备上的 `rmscreen.service`）；以后 `install` 发现系统里那份和新拷的不一样，会提示再执行一次 `on`。
+
+**做了什么。** 往系统分区写两样东西，别的都不写，也不改任何别的服务：
+
+| 路径 | 是什么 |
+| --- | --- |
+| `/etc/systemd/system/rmscreen.service` | 服务配置，从 `/home/root/rmscreen/rmscreen.service` 拷过去（`/home` 在开机时挂得比 systemd 读配置晚，所以不能直接链过去） |
+| `/etc/systemd/system/multi-user.target.wants/rmscreen.service` | 让它开机时启动的链接 |
+
+`off` 把这两样删掉。服务开机时运行 `run.sh boot`：等 xochitl 在运行了（最多 60 秒）再等 15 秒，然后和 `rmscreen-device start` 一样停掉 xochitl、启动程序。多等这 15 秒是因为 xochitl 的服务类型是 `simple`，systemd 说它「已启动」时它其实刚开始初始化（读文档库要 9 秒左右），不在这时去停它。服务不设自动重启，也不和 xochitl 设顺序依赖：`run.sh` 结束时要启动 xochitl，如果两者有顺序依赖，又碰上有人停这个服务，这次启动会排在停服务后面，而停服务又在等 `run.sh`，要卡到超时。所以不要用 `systemctl stop rmscreen`，用 `rmscreen-device stop`。
+
+**最坏停在官方界面。**
+
+- 点「退出」、`rmscreen-device stop`、程序崩溃或起不来：和平时一样回到官方界面。服务就此结束，不再自己重试，要再进程序就 `rmscreen-device start`。
+- `run.sh` 的两条保护照样生效（见下面「xochitl 启动次数的保护」），拒绝时设备停在官方界面。
+- 关机和重启时，服务带起的 `run.sh` 只停掉程序，不启动 xochitl：关机时 `shutdown.target` 有一个排着的启动任务，而 xochitl 和它互斥。`run.sh` 查到这个任务号才跳过，查不到或出错都照常启动 xochitl，并把查到的值写进 `xochitl-times.log`。`rmscreen-device start` 起的 `run.sh` 不在这个服务里（在那次 ssh 登录的服务里，systemd 关机时不给它发信号），要到 systemd 已经停下、最后统一结束剩下的进程时才收到信号，那时它去启动 xochitl 只会失败，和没有这个功能时一样。
+
+**`status` 能看出是谁带起的程序**：`run.sh, started at boot by rmscreen.service` 或 `run.sh, started with rmscreen-device start`。服务带起的程序在跑时再 `start`，会说 `already running`，不会起第二个。开机后程序接管之前那 20 秒左右，`run.sh boot` 已经在等（`run.pid` 写的就是它）：这时 `status` 显示 `program: starting`，`start` 回答 `already starting`，什么都不起；`stop` 结束这次等待，xochitl 照旧在运行，这次开机不会再自己进程序。
+
+**设了解锁密码的话**，开机时官方界面先显示解锁页，程序约 20 秒后不等输入密码就接管屏幕，屏上的页面不用密码就能看到。
+
+**固件升级会替换整个系统分区**，这两样东西会跟着没了，设备开机停在官方界面。升级之后要的话再执行一次 `autostart on`。（没有实际升级过固件验证，按原理写的。）
+
+**出了问题怎么回到官方界面、怎么关掉：** 在屏上点「退出」，或在电脑上 `rmscreen-device stop`，再 `rmscreen-device autostart off`。电脑连不上设备时，长按电源键关机再开机：程序起不来或被拒绝时设备都会停在官方界面。
+
+验证脚本 `e2e/autostart.sh` 真的重启设备，见下面的表。验证过的：`systemctl reboot`（程序由 `start` 带起、由服务带起、没在跑三种情况），程序起不来时停在官方界面，`off` 之后停在官方界面；还有一次电量耗尽关机后插上电源、设备自己开机，程序照样回来（官方界面露出 20.2 秒）。长按电源键关机再开机还没有试过。
+
 ## 调试入口和验证脚本
 
 设置了环境变量 `RMSCREEN_DEBUG_PORT` 时（`rmscreen-device start` 会把电脑上的这个变量带过去），程序在设备的 `127.0.0.1` 上开这个端口，按行收 JSON，回一行 `ok` 后断开：
@@ -151,6 +188,7 @@ device/bin/rmscreen-device stop                 # 程序退出，官方界面回
 | `odd-pages.sh` | 空的、残缺的、带 `<script>` 的、带外链图片的、超长的页面：都有回执，超长的是 8 屏、截断 |
 | `history.sh` | 待机页、12 份页面后的历史、上下滑、旧页面上的点按、重启后的历史和开关值、原生 checkbox 和 radio 的恢复 |
 | `system.sh` | 链接、`data-run`、带 `data-action` 的链接、不合规的名字 |
+| `autostart.sh reboot\|stop-start\|wait-stop\|fail\|off` | 开机自启，真的重启设备（先问用户）：重启后程序由服务带起、在线、回到原来那页，重启前由服务带起的程序关机时没启动 xochitl；服务带起的程序 `stop` 之后不再重试，`start` 照常；服务在等着接管时 `start` 不起第二个、`stop` 让它不再接管（`wait-stop` 用 `systemctl start rmscreen` 走同一段等待，不重启）；程序起不来时停在官方界面；`autostart off` 删干净、重启后停在官方界面。每次重启前等到 10 分钟内 xochitl 只启动过 1 次 |
 | `wrapper.sh exit\|stop\|kill` | 包装脚本的一圈：各种结束方式后 xochitl 都回来 |
 | `power-key.sh` | 经 `event0` 写真按键事件：按键后程序不卡、设备睡下去、RTC 闹钟叫醒、醒来那一下被忽略。自带 RTC 闹钟和保险定时器，在 `run.sh` 下跑 |
 | `sleep.md` | 电源键休眠和唤醒的试验记录（不是脚本） |
@@ -179,6 +217,7 @@ device/bin/rmscreen-device host <新地址>
 | `standby.html` | 待机页 |
 | `history/` | 最近 10 份页面：每份一个 `<id>.html` 和一个 `<id>.json`（标题、收到的时间、看到第几屏、分了几屏、开关的值），`index.json` 记顺序和当前看的是哪一份。每个文件都是写好后一步换到位的 |
 | `run.sh`、`dev.sh`、`env.sh`、`fonts.conf` | 启动脚本和环境 |
+| `rmscreen.service` | 开机自启的服务配置；`autostart on` 把它拷到 `/etc/systemd/system/`，这是程序唯一会写到 `/home/root/rmscreen/` 以外的东西 |
 | `start.log` | `rmscreen-device start` 启动脚本时的输出 |
 | `rmscreen-screen.log` | 程序日志，超过 5 MB 时改名为 `.old` |
 | `xochitl-times.log` | 每次停、启 xochitl 以及每次拒绝启动的记录 |
@@ -195,6 +234,10 @@ device/bin/rmscreen-device host <新地址>
 
 程序无论怎么结束（点退出块、`rmscreen-device stop`、崩溃、被 kill），`run.sh` 都会先确认程序已经不在，再启动 xochitl。`run.sh` 自己被 `kill -9` 时没有机会恢复，xochitl 会一直停着，这时登上设备 `systemctl start xochitl`（先看一眼启动次数）。
 
+**开机这条路的账。** systemd 自己的计数在内存里，每次开机从 0 开始：开机时 xochitl 启动 1 次；程序结束时 `run.sh` 再启动 1 次，一共 2 次，离上限 4 次还有 2 次的余量。关机时 `run.sh` 不启动 xochitl，不占次数。
+
+`run.sh` 的计数不一样：它查的是日志，而日志存在设备上、跨重启保留，所以重启之前 10 分钟里的启动也算进去。10 分钟内连着重启三次，第三次开机时 `run.sh` 会拒绝，设备停在官方界面。这比 systemd 严，但也正好挡住「每次开机都出问题、设备反复重启」：最多再重启两次就停下来。连续验证重启时，每次重启前等到 10 分钟内只启动过 1 次（`e2e/autostart.sh` 会等）。
+
 开发调试期间让 xochitl 一直停着，用 `start --dev` 启停程序，不消耗启动次数；只在收工时恢复一次。
 
 ## 已知限制
@@ -207,6 +250,8 @@ device/bin/rmscreen-device host <新地址>
 - 截图是 Qt 画出的内容，不等于面板上实际显示的样子。
 - 几个 checkbox 用同一个名字时，`values` 里只有最后一个的状态（和原型一样，没有生成字符串数组）。
 - 设备的时钟在刚开机、没联网时可能差好几年，`wss` 连接会因证书校验失败而连不上，自动重连会撑到时钟对上。证书校验没有关。
+- 程序在跑时 xochitl 是停着的，官方的低电量提示和处理都不在。实测程序带着跑约 6.7 小时后电量降到 8%，由内核直接关机（「Battery critical capacity」），屏上没有提示。插上电源后设备自己开机；开机时电量太低又没插电，xochitl 会在程序接管之前自己关机。
+- `run.sh` 按设备时钟数「最近 10 分钟」的 xochitl 启动次数。开机时时钟要是比实际早（比如电量耗尽过），以前所有的启动都算进去，`run.sh` 拒绝，那次开机停在官方界面；时钟在 xochitl 启动之后往后跳，跳之前的启动就数漏了，最多少数这一次开机里的一两次。都没有实际遇到过，没有做处理。
 
 ## 设备的一些事实
 
@@ -220,4 +265,4 @@ device/bin/rmscreen-device host <新地址>
 
 ## 固件升级后要验证什么
 
-官方的 epaper 后端不开源，跟着固件走。我们只用了它公开的用法，但每次升级后要重新跑一遍：`push.sh`（三个测试页）、`tap.sh`、`history.sh`、`system.sh`，以及电源键的休眠和唤醒（`sleep.md` 里的步骤）。另外看一眼系统字体、`/lib/systemd/system-sleep/sleep-wifi.sh` 和 logind 的 `HandlePowerKey` 有没有变。建议在设备的设置里关掉自动更新。
+官方的 epaper 后端不开源，跟着固件走。我们只用了它公开的用法，但每次升级后要重新跑一遍：`push.sh`（三个测试页）、`tap.sh`、`history.sh`、`system.sh`，以及电源键的休眠和唤醒（`sleep.md` 里的步骤）。开了开机自启的话，再执行一次 `autostart on`（系统分区被换掉了），重启一次确认能自己回到程序。另外看一眼系统字体、`/lib/systemd/system-sleep/sleep-wifi.sh` 和 logind 的 `HandlePowerKey` 有没有变。建议在设备的设置里关掉自动更新。
